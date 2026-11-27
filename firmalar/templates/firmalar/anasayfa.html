@@ -1,0 +1,175 @@
+{% extends "firmalar/base.html" %}
+
+{% block title %}Ana Sayfa - İSG Takip{% endblock %}
+
+{% block content %}
+<section class="uyari-panel">
+    <h3>Yaklaşan / Süresi Dolan Geçerlilik Uyarıları (1 Hafta Kala)</h3>
+    {% if tum_uyarilar %}
+        <ul class="uyari-listesi">
+            {% for u in tum_uyarilar %}
+            <li class="uyari-item {{ u.seviye }}">{{ u.mesaj }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Geçerlilik süresinin bitmesine 7 gün veya daha az kalmış kayıt bulunmuyor.</p>
+    {% endif %}
+</section>
+
+<section class="workspace-row">
+    <div class="table-60-wrapper">
+        <div class="table-header-bar">
+            <h2>Firmalarım</h2>
+            <div class="table-toolbar">
+            <form method="get" action="{% url 'anasayfa' %}" id="firmaFilterForm" class="filter-form">
+                <input type="hidden" name="bolum" value="{{ aktif_bolum }}">
+
+                <div class="filter-search-group">
+                    <input type="search"
+                           name="q"
+                           id="firmaSearchInput"
+                           value="{{ arama_metni }}"
+                           placeholder="Şirket adı, il, uzman veya doktor ara..."
+                           aria-label="Şirket ara">
+                </div>
+
+                <div class="filter-sort-group">
+                    <label for="firmaSortSelect">Sırala:</label>
+                    <select name="sirala" id="firmaSortSelect" aria-label="Şirket sıralama">
+                        <option value="isim_asc" {% if siralama == "isim_asc" %}selected{% endif %}>Şirket Adı (A → Z)</option>
+                        <option value="isim_desc" {% if siralama == "isim_desc" %}selected{% endif %}>Şirket Adı (Z → A)</option>
+                        <option value="yeni" {% if siralama == "yeni" %}selected{% endif %}>Eklenme Tarihi (Yeni → Eski)</option>
+                        <option value="eski" {% if siralama == "eski" %}selected{% endif %}>Eklenme Tarihi (Eski → Yeni)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="menu-btn">Uygula</button>
+                {% if arama_metni or siralama != "isim_asc" %}
+                <a href="{% url 'anasayfa' %}?bolum={{ aktif_bolum }}" class="menu-btn clear-btn">Sıfırla</a>
+                {% endif %}
+            </form>
+        </div>
+            <div class="header-actions">
+                <a href="{% url 'excel_indir' %}" class="menu-btn">Excel İndir (.xlsx)</a>
+                <form method="post" action="{% url 'excel_yukle' %}" enctype="multipart/form-data" class="excel-upload-form">
+                    {% csrf_token %}
+                    <input type="file" name="excel_dosyasi" accept=".xlsx" required>
+                    <button type="submit" class="menu-btn primary-btn">Excel Yükle</button>
+                </form>
+                <button type="button" id="openFirmaModalBtnInline" class="menu-btn primary-btn">+ Firma Ekle</button>
+            </div>
+        </div>
+
+        <div class="table-scroll">
+            <table class="firma-table">
+                <thead>
+                    <tr>
+                        <th>1. Firma Adı</th>
+                        <th>2. Firma İli</th>
+                        <th>3. Uzman</th>
+                        <th>4. Doktor</th>
+                        <th>5. Tehlike Sınıfı</th>
+                        <th>6. Risk Analizi</th>
+                        <th>7. Acil Durum Planı</th>
+                        <th>8. İSG Eğitimleri</th>
+                        <th>9. Sağlık Taraması</th>
+                        <th>10. Yıllık Eğitim Planı</th>
+                        <th>11. Yıllık Çalışma Planı</th>
+                        <th>12. Yıllık Değerlendirme Raporu</th>
+                        <th>13. Makine Periyodikleri</th>
+                        <th>14. Elektrik Periyodikleri</th>
+                        <th>15. Defter Açılış / Bitiş</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for satir in firma_satirlari %}
+                    {% with f=satir.obj %}
+                    <tr class="firma-row clickable-row" data-detail-url="{% url 'firma_detay_json' f.pk %}" title="Bilgileri görüntülemek veya PDF/eksik alan eklemek için tıklayın">
+                    <tr>
+                        <td><strong>{{ f.firma_adi }}</strong></td>
+                        <td>{{ f.firma_ili }}</td>
+                        <td>
+                            <div class="cell-stack">
+                                <span>{{ f.uzman_adi }}</span>
+                                {% if f.uzman_atama_pdf %}
+                                    <a href="{{ f.uzman_atama_pdf.url }}" target="_blank" rel="noopener noreferrer" class="pdf-link">PDF Aç</a>
+                                {% else %}
+                                    <span class="muted">PDF yok</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-stack">
+                                <span>{{ f.doktor_adi }}</span>
+                                {% if f.doktor_atama_pdf %}
+                                    <a href="{{ f.doktor_atama_pdf.url }}" target="_blank" rel="noopener noreferrer" class="pdf-link">PDF Aç</a>
+                                {% else %}
+                                    <span class="muted">PDF yok</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>{{ satir.tehlike_sinifi_label }}</td>
+
+                        {% for m in satir.maddeler %}
+                        <td>
+                            <div class="cell-stack">
+                                {% if m.tarih %}
+                                    <span>Tarih: {{ m.tarih|date:"d.m.Y" }}</span>
+                                {% else %}
+                                    <span class="muted">Tarih yok</span>
+                                {% endif %}
+
+                                {% if m.bitis %}
+                                    <span class="sub-info">Bitiş: {{ m.bitis|date:"d.m.Y" }}</span>
+                                {% endif %}
+
+                                {% if m.pdf_url %}
+                                    <a href="{{ m.pdf_url }}" target="_blank" rel="noopener noreferrer" class="pdf-link">PDF Aç</a>
+                                {% else %}
+                                    <span class="muted">PDF yok</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        {% endfor %}
+
+                        <td>
+                            <div class="cell-stack">
+                                <span>Açılış: {{ f.defter_acilis_tarihi|date:"d.m.Y"|default:"-" }}</span>
+                                <span>Bitiş: {{ f.defter_bitis_tarihi|date:"d.m.Y"|default:"-" }}</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="cell-stack">
+                                <button type="button"
+                                        class="mini-edit-btn open-edit-modal-btn"
+                                        data-detail-url="{% url 'firma_detay_json' f.pk %}">
+                                    Düzenle / PDF
+                                </button>
+                                <form method="post" action="{% url 'firma_sil' f.pk %}" onsubmit="return confirm('Bu firmayı silmek istediğinize emin misiniz?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="mini-danger-btn">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="16" class="empty-cell">Henüz firma eklenmemiş. "Firma Ekle" butonuna tıklayarak kayıt oluşturabilirsiniz.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <aside class="side-40-panel">
+        <h3>Özet Durum</h3>
+        <p>Kayıtlı Firma Sayısı: <strong>{{ firma_satirlari|length }}</strong></p>
+        <p>Aktif 7 Gün Uyarı Sayısı: <strong>{{ tum_uyarilar|length }}</strong></p>
+        <p class="muted small-note">Uzman/doktor atamaları ve 6–14. maddelere yüklenen PDF dosyalarına tablo üzerinden tıkladığınızda yeni sayfada/sekmede açılır.</p>
+    </aside>
+</section>
+{% endblock %}

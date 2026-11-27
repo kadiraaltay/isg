@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}İSG Takip Sistemi{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'firmalar/css/style.css' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <header class="topbar">
+        <div class="brand">İSG Takip Paneli</div>
+        <nav class="menu" aria-label="Ana Menü">
+            <a href="{% url 'anasayfa' %}?bolum=anasayfa" class="menu-btn {% if aktif_bolum == 'anasayfa' %}active{% endif %}">Ana Sayfa</a>
+            <a href="{% url 'anasayfa' %}?bolum=firmalarim" class="menu-btn {% if aktif_bolum == 'firmalarim' %}active{% endif %}">Firmalarım</a>
+            <button type="button" id="openFirmaModalBtn" class="menu-btn primary-btn">Firma Ekle</button>
+            <a href="{% url 'cikis' %}" class="menu-btn danger-btn">Çıkış ({{ user.username }})</a>
+        </nav>
+    </header>
+    {% endif %}
+
+    <main class="container">
+        {% if messages %}
+        <div class="flash-messages">
+            {% for message in messages %}
+            <div class="flash {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if user.is_authenticated %}
+        {% include "firmalar/partials/firma_modal.html" %}
+    {% endif %}
+
+    <script src="{% static 'firmalar/js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

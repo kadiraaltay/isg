@@ -1,0 +1,134 @@
+<div id="firmaModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="firmaModalTitle">Yeni Firma Ekle</h3>
+            <button type="button" id="closeFirmaModalBtn" class="close-btn">&times;</button>
+        </div>
+
+        <form id="firmaForm" method="post" action="{% url 'firma_ekle' %}" data-default-action="{% url 'firma_ekle' %}" enctype="multipart/form-data" class="modal-form">
+            {% csrf_token %}
+
+            <div class="section-title">1 - 5. Temel Firma ve Tehlike Sınıfı Bilgileri</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>1. Firma Adı</label>
+                    {{ form.firma_adi }}
+                </div>
+                <div class="form-group">
+                    <label>2. Firma İli</label>
+                    {{ form.firma_ili }}
+                </div>
+                <div class="form-group">
+                    <label>3. Uzman Ataması (Adı)</label>
+                    {{ form.uzman_adi }}
+                    <label class="sub-label">3. Uzman Ataması PDF</label>
+                    {{ form.uzman_atama_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="uzman_atama_pdf"></div>
+                </div>
+                <div class="form-group">
+                    <label>4. Doktor Ataması (Adı)</label>
+                    {{ form.doktor_adi }}
+                    <label class="sub-label">4. Doktor Ataması PDF</label>
+                    {{ form.doktor_atama_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="doktor_atama_pdf"></div>
+                </div>
+                <div class="form-group">
+                    <label>5. Tehlike Sınıfı</label>
+                    {{ form.tehlike_sinifi }}
+                </div>
+            </div>
+
+            <div class="section-title">6 - 14. İSG Maddeleri (Tarih + PDF Yükleme)</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>6. Risk Analizi Tarihi</label>
+                    {{ form.risk_analizi_tarihi }}
+                    <label class="sub-label">6. Risk Analizi PDF</label>
+                    {{ form.risk_analizi_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="risk_analizi_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>7. Acil Durum Planı Tarihi</label>
+                    {{ form.acil_durum_plani_tarihi }}
+                    <label class="sub-label">7. Acil Durum Planı PDF</label>
+                    {{ form.acil_durum_plani_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="acil_durum_plani_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>8. İSG Eğitimleri Tarihi</label>
+                    {{ form.isg_egitimleri_tarihi }}
+                    <label class="sub-label">8. İSG Eğitimleri PDF</label>
+                    {{ form.isg_egitimleri_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="isg_egitimleri_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>9. Sağlık Taraması Tarihi</label>
+                    {{ form.saglik_taramasi_tarihi }}
+                    <label class="sub-label">9. Sağlık Taraması PDF</label>
+                    {{ form.saglik_taramasi_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="saglik_taramasi_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>10. Yıllık Eğitim Planı Tarihi</label>
+                    {{ form.yillik_egitim_plani_tarihi }}
+                    <label class="sub-label">10. Yıllık Eğitim Planı PDF</label>
+                    {{ form.yillik_egitim_plani_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="yillik_egitim_plani_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>11. Yıllık Çalışma Planı Tarihi</label>
+                    {{ form.yillik_calisma_plani_tarihi }}
+                    <label class="sub-label">11. Yıllık Çalışma Planı PDF</label>
+                    {{ form.yillik_calisma_plani_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="yillik_calisma_plani_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>12. Yıllık Değerlendirme Raporu Tarihi</label>
+                    {{ form.yillik_degerlendirme_raporu_tarihi }}
+                    <label class="sub-label">12. Yıllık Değerlendirme Raporu PDF</label>
+                    {{ form.yillik_degerlendirme_raporu_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="yillik_degerlendirme_raporu_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>13. Makine Periyodikleri Tarihi (1 Yıl)</label>
+                    {{ form.makine_periyodikleri_tarihi }}
+                    <label class="sub-label">13. Makine Periyodikleri PDF</label>
+                    {{ form.makine_periyodikleri_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="makine_periyodikleri_pdf"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>14. Elektrik Periyodikleri Tarihi (1 Yıl)</label>
+                    {{ form.elektrik_periyodikleri_tarihi }}
+                    <label class="sub-label">14. Elektrik Periyodikleri PDF</label>
+                    {{ form.elektrik_periyodikleri_pdf }}
+                    <div class="current-pdf-slot" data-pdf-slot="elektrik_periyodikleri_pdf"></div>
+                </div>
+            </div>
+
+            <div class="section-title">15. Defter Bilgileri</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Defter Açılış Tarihi</label>
+                    {{ form.defter_acilis_tarihi }}
+                </div>
+                <div class="form-group">
+                    <label>Defter Bitiş Tarihi</label>
+                    {{ form.defter_bitis_tarihi }}
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="cancelFirmaModalBtn" class="menu-btn">İptal</button>
+                <button type="submit" class="submit-btn">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
